@@ -1,0 +1,191 @@
+// =======================================
+// ARRAY – Attendee Storage
+// =======================================
+
+let attendees = [];
+let idCounter = 1001;
+
+
+// =======================================
+// QUEUE – Registration Queue (FIFO)
+// =======================================
+
+class Queue {
+  constructor() {
+    this.items = [];
+  }
+
+  enqueue(item) {
+    this.items.push(item);
+  }
+
+  dequeue() {
+    return this.items.shift();
+  }
+
+  size() {
+    return this.items.length;
+  }
+}
+
+const registrationQueue = new Queue();
+
+
+// =======================================
+// STACK – Safety Alerts (LIFO)
+// =======================================
+
+class Stack {
+  constructor() {
+    this.items = [];
+  }
+
+  push(alert) {
+    this.items.push(alert);
+  }
+
+  pop() {
+    return this.items.pop();
+  }
+
+  size() {
+    return this.items.length;
+  }
+}
+
+const alertStack = new Stack();
+
+
+// =======================================
+// BUBBLE SORT
+// =======================================
+
+function bubbleSort(arr) {
+
+  let a = [...arr];
+
+  for (let i = 0; i < a.length - 1; i++) {
+
+    for (let j = 0; j < a.length - i - 1; j++) {
+
+      if (a[j].name > a[j + 1].name) {
+
+        let temp = a[j];
+        a[j] = a[j + 1];
+        a[j + 1] = temp;
+
+      }
+
+    }
+
+  }
+
+  return a;
+}
+
+
+// =======================================
+// SELECTION SORT
+// =======================================
+
+function selectionSort(arr) {
+
+  let a = [...arr];
+
+  for (let i = 0; i < a.length - 1; i++) {
+
+    let minIndex = i;
+
+    for (let j = i + 1; j < a.length; j++) {
+
+      if (a[j].id < a[minIndex].id) {
+        minIndex = j;
+      }
+
+    }
+
+    let temp = a[i];
+    a[i] = a[minIndex];
+    a[minIndex] = temp;
+
+  }
+
+  return a;
+}
+
+
+// =======================================
+// LINEAR SEARCH
+// =======================================
+
+function linearSearch(arr, name) {
+
+  for (let i = 0; i < arr.length; i++) {
+
+    if (arr[i].name === name) {
+      return arr[i];
+    }
+
+  }
+
+  return null;
+}
+
+
+// =======================================
+// BINARY SEARCH
+// =======================================
+
+function binarySearch(arr, name) {
+
+  let sorted = bubbleSort(arr);
+
+  let low = 0;
+  let high = sorted.length - 1;
+
+  while (low <= high) {
+
+    let mid = Math.floor((low + high) / 2);
+
+    if (sorted[mid].name === name)
+      return sorted[mid];
+
+    else if (sorted[mid].name < name)
+      low = mid + 1;
+
+    else
+      high = mid - 1;
+
+  }
+
+  return null;
+}
+
+
+// =======================================
+// SAMPLE OPERATIONS
+// =======================================
+
+// Add attendee
+function addAttendee(name, email) {
+
+  let attendee = {
+    id: idCounter++,
+    name: name,
+    email: email
+  };
+
+  attendees.push(attendee);
+  registrationQueue.enqueue(attendee);
+
+}
+
+// Push alert
+function pushAlert(msg) {
+  alertStack.push(msg);
+}
+
+// Resolve alert
+function resolveAlert() {
+  return alertStack.pop();
+}
