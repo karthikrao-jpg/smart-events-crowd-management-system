@@ -1,191 +1,204 @@
-// =======================================
-// ARRAY – Attendee Storage
-// =======================================
+import java.util.*;
 
-let attendees = [];
-let idCounter = 1001;
+class Attendee {
+    int id;
+    String name;
+    String email;
+    String event;
+    String type;
+    String status;
 
-
-// =======================================
-// QUEUE – Registration Queue (FIFO)
-// =======================================
-
-class Queue {
-  constructor() {
-    this.items = [];
-  }
-
-  enqueue(item) {
-    this.items.push(item);
-  }
-
-  dequeue() {
-    return this.items.shift();
-  }
-
-  size() {
-    return this.items.length;
-  }
-}
-
-const registrationQueue = new Queue();
-
-
-// =======================================
-// STACK – Safety Alerts (LIFO)
-// =======================================
-
-class Stack {
-  constructor() {
-    this.items = [];
-  }
-
-  push(alert) {
-    this.items.push(alert);
-  }
-
-  pop() {
-    return this.items.pop();
-  }
-
-  size() {
-    return this.items.length;
-  }
-}
-
-const alertStack = new Stack();
-
-
-// =======================================
-// BUBBLE SORT
-// =======================================
-
-function bubbleSort(arr) {
-
-  let a = [...arr];
-
-  for (let i = 0; i < a.length - 1; i++) {
-
-    for (let j = 0; j < a.length - i - 1; j++) {
-
-      if (a[j].name > a[j + 1].name) {
-
-        let temp = a[j];
-        a[j] = a[j + 1];
-        a[j + 1] = temp;
-
-      }
-
+    Attendee(int id, String name, String email, String event, String type) {
+        this.id = id;
+        this.name = name;
+        this.email = email;
+        this.event = event;
+        this.type = type;
+        this.status = "pending";
     }
 
-  }
-
-  return a;
+    public String toString() {
+        return id + " | " + name + " | " + event + " | " + type + " | " + status;
+    }
 }
 
+public class SmartEventsDSA {
 
-// =======================================
-// SELECTION SORT
-// =======================================
+    static ArrayList<Attendee> attendees = new ArrayList<>();
+    static Queue<Attendee> registrationQueue = new LinkedList<>();
+    static Stack<String> alertStack = new Stack<>();
+    static int idCounter = 1001;
 
-function selectionSort(arr) {
+    static Scanner sc = new Scanner(System.in);
 
-  let a = [...arr];
+    // Register attendee (Queue + Array)
+    static void registerAttendee() {
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
 
-  for (let i = 0; i < a.length - 1; i++) {
+        System.out.print("Enter Email: ");
+        String email = sc.nextLine();
 
-    let minIndex = i;
+        System.out.print("Enter Event: ");
+        String event = sc.nextLine();
 
-    for (let j = i + 1; j < a.length; j++) {
+        System.out.print("Enter Type (VIP/General/Staff): ");
+        String type = sc.nextLine();
 
-      if (a[j].id < a[minIndex].id) {
-        minIndex = j;
-      }
+        Attendee a = new Attendee(idCounter++, name, email, event, type);
 
+        attendees.add(a);
+        registrationQueue.add(a);
+
+        System.out.println("Attendee added to queue.");
     }
 
-    let temp = a[i];
-    a[i] = a[minIndex];
-    a[minIndex] = temp;
+    // Process queue (FIFO)
+    static void processQueue() {
+        if (registrationQueue.isEmpty()) {
+            System.out.println("Queue empty.");
+            return;
+        }
 
-  }
+        Attendee a = registrationQueue.poll();
+        a.status = "confirmed";
 
-  return a;
-}
-
-
-// =======================================
-// LINEAR SEARCH
-// =======================================
-
-function linearSearch(arr, name) {
-
-  for (let i = 0; i < arr.length; i++) {
-
-    if (arr[i].name === name) {
-      return arr[i];
+        System.out.println("Processed: " + a.name);
     }
 
-  }
+    // Display attendees
+    static void displayAttendees() {
+        System.out.println("\nAttendee List");
+        for (Attendee a : attendees) {
+            System.out.println(a);
+        }
+    }
 
-  return null;
-}
+    // Bubble Sort (by name)
+    static void bubbleSort() {
+        for (int i = 0; i < attendees.size() - 1; i++) {
+            for (int j = 0; j < attendees.size() - i - 1; j++) {
 
+                if (attendees.get(j).name.compareToIgnoreCase(attendees.get(j + 1).name) > 0) {
 
-// =======================================
-// BINARY SEARCH
-// =======================================
+                    Attendee temp = attendees.get(j);
+                    attendees.set(j, attendees.get(j + 1));
+                    attendees.set(j + 1, temp);
+                }
+            }
+        }
+        System.out.println("Sorted by Name using Bubble Sort.");
+    }
 
-function binarySearch(arr, name) {
+    // Selection Sort (by ID)
+    static void selectionSort() {
+        for (int i = 0; i < attendees.size() - 1; i++) {
 
-  let sorted = bubbleSort(arr);
+            int min = i;
 
-  let low = 0;
-  let high = sorted.length - 1;
+            for (int j = i + 1; j < attendees.size(); j++) {
+                if (attendees.get(j).id < attendees.get(min).id) {
+                    min = j;
+                }
+            }
 
-  while (low <= high) {
+            Attendee temp = attendees.get(min);
+            attendees.set(min, attendees.get(i));
+            attendees.set(i, temp);
+        }
 
-    let mid = Math.floor((low + high) / 2);
+        System.out.println("Sorted by ID using Selection Sort.");
+    }
 
-    if (sorted[mid].name === name)
-      return sorted[mid];
+    // Linear Search
+    static void linearSearch() {
+        System.out.print("Enter name to search: ");
+        String name = sc.nextLine();
 
-    else if (sorted[mid].name < name)
-      low = mid + 1;
+        for (Attendee a : attendees) {
+            if (a.name.toLowerCase().contains(name.toLowerCase())) {
+                System.out.println("Found: " + a);
+                return;
+            }
+        }
 
-    else
-      high = mid - 1;
+        System.out.println("Not found.");
+    }
 
-  }
+    // Stack operations
+    static void pushAlert() {
+        System.out.print("Enter alert message: ");
+        String alert = sc.nextLine();
 
-  return null;
-}
+        alertStack.push(alert);
 
+        System.out.println("Alert added.");
+    }
 
-// =======================================
-// SAMPLE OPERATIONS
-// =======================================
+    static void popAlert() {
+        if (alertStack.isEmpty()) {
+            System.out.println("No alerts.");
+            return;
+        }
 
-// Add attendee
-function addAttendee(name, email) {
+        System.out.println("Resolved alert: " + alertStack.pop());
+    }
 
-  let attendee = {
-    id: idCounter++,
-    name: name,
-    email: email
-  };
+    public static void main(String[] args) {
 
-  attendees.push(attendee);
-  registrationQueue.enqueue(attendee);
+        while (true) {
 
-}
+            System.out.println("\nSMART EVENTS MANAGEMENT");
+            System.out.println("1. Register Attendee");
+            System.out.println("2. Process Queue");
+            System.out.println("3. Display Attendees");
+            System.out.println("4. Bubble Sort (Name)");
+            System.out.println("5. Selection Sort (ID)");
+            System.out.println("6. Linear Search");
+            System.out.println("7. Push Alert");
+            System.out.println("8. Pop Alert");
+            System.out.println("9. Exit");
 
-// Push alert
-function pushAlert(msg) {
-  alertStack.push(msg);
-}
+            System.out.print("Choose option: ");
+            int ch = sc.nextInt();
+            sc.nextLine();
 
-// Resolve alert
-function resolveAlert() {
-  return alertStack.pop();
+            switch (ch) {
+                case 1:
+                    registerAttendee();
+                    break;
+
+                case 2:
+                    processQueue();
+                    break;
+
+                case 3:
+                    displayAttendees();
+                    break;
+
+                case 4:
+                    bubbleSort();
+                    break;
+
+                case 5:
+                    selectionSort();
+                    break;
+
+                case 6:
+                    linearSearch();
+                    break;
+
+                case 7:
+                    pushAlert();
+                    break;
+
+                case 8:
+                    popAlert();
+                    break;
+
+                case 9:
+                    System.exit(0);
+            }
+        }
+    }
 }
